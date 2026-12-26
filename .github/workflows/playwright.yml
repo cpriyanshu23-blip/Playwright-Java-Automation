@@ -13,9 +13,11 @@ jobs:
     runs-on: ubuntu-24.04
 
     steps:
+      # Checkout project
       - name: Checkout repository
         uses: actions/checkout@v5
 
+      # Setup Java
       - name: Setup Java 17
         uses: actions/setup-java@v5
         with:
@@ -23,8 +25,39 @@ jobs:
           java-version: '17'
           cache: maven
 
+      # Install Playwright browser
       - name: Install Playwright browsers
         run: mvn exec:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install --with-deps chromium"
 
+      # Remove old Allure results
+      - name: Clean old Allure results
+        run: rm -rf allure-results target/site/allure-maven-plugin
+
+      # Execute TestNG tests
       - name: Run TestNG tests
         run: mvn clean test -Dheadless=true
+
+      # Generate Allure HTML report
+      - name: Generate Allure Report
+        if: always()
+        run: mvn allure:report
+
+      # Upload Allure report
+      - name: Upload Allure Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Allure-Report
+          path: target/site/allure-maven-plugin/
+          retention-days: 30
+          if-no-files-found: warn
+
+      # Upload raw Allure results
+      - name: Upload Allure Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Allure-Results
+          path: allure-results/
+          retention-days: 30
+          if-no-files-found: warn
