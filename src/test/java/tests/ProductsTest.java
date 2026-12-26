@@ -1,4 +1,3 @@
-
 package tests;
 
 import base.BaseTest;
@@ -9,13 +8,19 @@ import org.testng.annotations.Test;
 
 public class ProductsTest extends BaseTest {
 
-    // Common login method
+    // Login and wait until Products page is loaded
     public void loginToApplication() {
+
         LoginPage loginPage = new LoginPage(page);
+
+        // Login with valid credentials
         loginPage.login("standard_user", "secret_sauce");
+
+        // Wait until inventory list is visible
+        page.locator(".inventory_list").waitFor();
     }
 
-    // Verify products page title
+    // Verify Products page title
     @Test
     public void verifyProductsPageTitle() {
 
@@ -23,13 +28,10 @@ public class ProductsTest extends BaseTest {
 
         ProductsPage productsPage = new ProductsPage(page);
 
-        Assert.assertEquals(
-                productsPage.getPageTitle(),
-                "Products"
-        );
+        Assert.assertEquals(productsPage.getPageTitle(), "Products");
     }
 
-    // Verify total products count
+    // Verify total number of products
     @Test
     public void verifyProductCount() {
 
@@ -37,10 +39,7 @@ public class ProductsTest extends BaseTest {
 
         ProductsPage productsPage = new ProductsPage(page);
 
-        Assert.assertEquals(
-                productsPage.getProductCount(),
-                6
-        );
+        Assert.assertEquals(productsPage.getProductCount(), 6);
     }
 
     // Verify product names
@@ -51,12 +50,12 @@ public class ProductsTest extends BaseTest {
 
         ProductsPage productsPage = new ProductsPage(page);
 
-        productsPage.printAllProductNames();
-
         Assert.assertEquals(
                 productsPage.getFirstProductName(),
                 "Sauce Labs Backpack"
         );
+
+        productsPage.printAllProductNames();
     }
 
     // Verify first product price
@@ -73,7 +72,7 @@ public class ProductsTest extends BaseTest {
         );
     }
 
-    // Verify sorting by price: Low to High
+    // Verify price Low to High sorting
     @Test
     public void verifyPriceLowToHighSorting() {
 
@@ -89,7 +88,7 @@ public class ProductsTest extends BaseTest {
         );
     }
 
-    // Verify sorting by price: High to Low
+    // Verify price High to Low sorting
     @Test
     public void verifyPriceHighToLowSorting() {
 
@@ -105,7 +104,7 @@ public class ProductsTest extends BaseTest {
         );
     }
 
-    // Verify sorting by name: A to Z
+    // Verify name A to Z sorting
     @Test
     public void verifyNameAtoZSorting() {
 
@@ -121,7 +120,7 @@ public class ProductsTest extends BaseTest {
         );
     }
 
-    // Verify sorting by name: Z to A
+    // Verify name Z to A sorting
     @Test
     public void verifyNameZtoASorting() {
 
